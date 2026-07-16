@@ -28,6 +28,8 @@ const projects = defineCollection({
 		repoUrl: z.string().url(),
 		// Controls display order on the Projects page. Lower number = appears first.
 		order: z.number().int().nonnegative(),
+		// Set to true to show this project on the homepage.
+		featured: z.boolean().default(false),
 	}),
 });
 

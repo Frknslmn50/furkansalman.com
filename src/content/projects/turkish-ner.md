@@ -5,6 +5,7 @@ tags: ["NLP", "Python", "transformers", "Turkish"]
 summary: "Fine-tuned a multilingual BERT model for NER on Turkish news text, achieving strong F1 on PER/ORG/LOC entities with a small annotated dataset."
 repoUrl: "https://github.com/Frknslmn50/turkish-ner"
 order: 0
+featured: true
 ---
 
 ## Problem

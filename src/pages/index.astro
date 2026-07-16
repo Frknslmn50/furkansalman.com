@@ -1,26 +1,141 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const recentPosts = (await getCollection('blog'))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+
+const featuredProjects = (await getCollection('projects'))
+	.filter((p) => p.data.featured)
+	.sort((a, b) => a.data.order - b.data.order);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.intro {
+				margin-bottom: 3rem;
+			}
+			section {
+				margin-bottom: 3rem;
+			}
+			section h2 {
+				border-bottom: 1px solid rgb(var(--gray-light));
+				padding-bottom: 0.4rem;
+				margin-bottom: 1.25rem;
+			}
+			section h2 a {
+				font-size: 0.85rem;
+				font-weight: normal;
+				margin-left: 1rem;
+				color: rgb(var(--gray));
+				text-decoration: none;
+			}
+			section h2 a:hover {
+				color: rgb(var(--accent));
+			}
+			ul {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 1.25rem;
+			}
+			li a {
+				text-decoration: none;
+				color: inherit;
+			}
+			li a:hover .title {
+				color: rgb(var(--accent));
+			}
+			.title {
+				margin: 0 0 0.2rem;
+				font-size: 1.05rem;
+			}
+			.meta {
+				font-size: 0.8rem;
+				color: rgb(var(--gray));
+				margin: 0 0 0.3rem;
+			}
+			.summary {
+				margin: 0;
+				color: rgb(var(--gray-dark));
+				font-size: 0.95rem;
+			}
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.35rem;
+				margin-top: 0.4rem;
+			}
+			.tag {
+				font-size: 0.72rem;
+				background: rgb(var(--gray-light));
+				padding: 0.15rem 0.45rem;
+				border-radius: 4px;
+				color: rgb(var(--gray-dark));
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>Furkan Salman</h1>
-			<p>
-				Data scientist. I write about ideas I'm thinking through — philosophy, psychology, history,
-				film, books — and document my DS/ML/NLP projects.
-			</p>
-			<p>
-				<a href="/blog">Blog</a> &mdash; <a href="/projects">Projects</a> &mdash; <a href="/about">About</a>
-			</p>
+			<div class="intro">
+				<h1>Furkan Salman</h1>
+				<p>
+					Data scientist working on NLP and ML. MSc Informatics (AI) at the University of Zurich,
+					incoming. I write about depth psychology, history, film, and the systems I build to think
+					with — alongside technical project write-ups.
+				</p>
+			</div>
+
+			<section>
+				<h2>Recent writing <a href="/blog">All posts &rarr;</a></h2>
+				{recentPosts.length === 0 && <p>No posts yet.</p>}
+				<ul>
+					{
+						recentPosts.map((post) => (
+							<li>
+								<a href={`/blog/${post.id}/`}>
+									<h3 class="title">{post.data.title}</h3>
+									<p class="meta"><FormattedDate date={post.data.date} /></p>
+									<p class="summary">{post.data.summary}</p>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section>
+				<h2>Selected projects <a href="/projects">All projects &rarr;</a></h2>
+				{featuredProjects.length === 0 && <p>No featured projects yet.</p>}
+				<ul>
+					{
+						featuredProjects.map((project) => (
+							<li>
+								<a href={`/projects/${project.id}/`}>
+									<h3 class="title">{project.data.title}</h3>
+									<p class="summary">{project.data.summary}</p>
+									<div class="tags">
+										{project.data.tags.map((tag) => (
+											<span class="tag">{tag}</span>
+										))}
+									</div>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
 		</main>
 		<Footer />
 	</body>

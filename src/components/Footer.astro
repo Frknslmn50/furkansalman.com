@@ -3,7 +3,12 @@ const today = new Date();
 ---
 
 <footer>
-	&copy; {today.getFullYear()} Furkan Salman. All rights reserved.
+	<p>&copy; {today.getFullYear()} Furkan Salman. All rights reserved.</p>
+	<p class="links">
+		<a href="https://github.com/Frknslmn50" target="_blank" rel="noopener noreferrer">GitHub</a>
+		<span aria-hidden="true">&middot;</span>
+		<a href="mailto:salmanfurkan28@gmail.com">salmanfurkan28@gmail.com</a>
+	</p>
 </footer>
 <style>
 	footer {
@@ -11,5 +16,21 @@ const today = new Date();
 		background: linear-gradient(var(--gray-gradient)) no-repeat;
 		color: rgb(var(--gray));
 		text-align: center;
+	}
+	footer p {
+		margin: 0.3rem 0;
+	}
+	.links {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.links a {
+		color: rgb(var(--gray));
+		text-decoration: none;
+	}
+	.links a:hover {
+		color: rgb(var(--gray-dark));
 	}
 </style>
