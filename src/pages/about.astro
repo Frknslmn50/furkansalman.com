@@ -1,0 +1,30 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`About — ${SITE_TITLE}`} description="About Furkan Salman" />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>About</h1>
+			<p>
+				Hi, I'm Furkan — a data scientist based in [location]. I work on NLP, ML pipelines, and
+				whatever problem is in front of me.
+			</p>
+			<p>
+				This site is where I think out loud: long-form essays on philosophy, psychology, and history;
+				reviews of films and books; notes on the systems and tools I use (Notion, language learning,
+				AI workflows); and write-ups of my data science projects.
+			</p>
+			<p>More to come here. For now, explore the <a href="/blog">blog</a> or <a href="/projects">projects</a>.</p>
+		</main>
+		<Footer />
+	</body>
+</html>

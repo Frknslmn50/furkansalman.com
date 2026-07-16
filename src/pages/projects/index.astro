@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+
+const projects = (await getCollection('projects')).sort(
+	(a, b) => a.data.order - b.data.order,
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Projects — ${SITE_TITLE}`} description="DS/ML/NLP projects by Furkan Salman" />
+		<style>
+			main {
+				width: 720px;
+				max-width: calc(100% - 2em);
+				margin: auto;
+				padding: 1em;
+			}
+			ul {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 2rem;
+			}
+			li {
+				border-bottom: 1px solid rgb(var(--gray-light));
+				padding-bottom: 1.5rem;
+			}
+			li:last-child {
+				border-bottom: none;
+			}
+			h2 {
+				margin: 0 0 0.25rem 0;
+			}
+			h2 a {
+				color: rgb(var(--black));
+				text-decoration: none;
+			}
+			h2 a:hover {
+				color: rgb(var(--accent));
+			}
+			.summary {
+				margin: 0.25rem 0;
+				color: rgb(var(--gray-dark));
+			}
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				margin-top: 0.5rem;
+			}
+			.tag {
+				font-size: 0.75rem;
+				background: rgb(var(--gray-light));
+				padding: 0.2rem 0.5rem;
+				border-radius: 4px;
+				color: rgb(var(--gray-dark));
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>Projects</h1>
+			{projects.length === 0 && <p>No projects yet — check back soon.</p>}
+			<ul>
+				{
+					projects.map((project) => (
+						<li>
+							<h2>
+								<a href={`/projects/${project.id}/`}>{project.data.title}</a>
+							</h2>
+							<p class="summary">{project.data.summary}</p>
+							<div class="tags">
+								{project.data.tags.map((tag) => (
+									<span class="tag">{tag}</span>
+								))}
+							</div>
+						</li>
+					))
+				}
+			</ul>
+		</main>
+		<Footer />
+	</body>
+</html>

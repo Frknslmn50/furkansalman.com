@@ -1,0 +1,88 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+
+export async function getStaticPaths() {
+	const projects = await getCollection('projects');
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: project,
+	}));
+}
+
+type Props = CollectionEntry<'projects'>;
+
+const project = Astro.props;
+const { Content } = await render(project);
+const { title, summary, date, tags, repoUrl } = project.data;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} — ${SITE_TITLE}`} description={summary} />
+		<style>
+			main {
+				width: 720px;
+				max-width: calc(100% - 2em);
+				margin: auto;
+				padding: 1em;
+			}
+			.meta {
+				color: rgb(var(--gray));
+				margin-bottom: 1rem;
+			}
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				margin: 0.75rem 0;
+			}
+			.tag {
+				font-size: 0.75rem;
+				background: rgb(var(--gray-light));
+				padding: 0.2rem 0.5rem;
+				border-radius: 4px;
+				color: rgb(var(--gray-dark));
+			}
+			.repo-link {
+				display: inline-block;
+				margin: 1rem 0 2rem;
+				padding: 0.5rem 1rem;
+				background: rgb(var(--accent));
+				color: white;
+				text-decoration: none;
+				border-radius: 4px;
+				font-weight: 700;
+			}
+			.repo-link:hover {
+				opacity: 0.85;
+			}
+			hr {
+				border: none;
+				border-top: 1px solid rgb(var(--gray-light));
+				margin: 1.5rem 0;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>{title}</h1>
+			<p class="meta"><FormattedDate date={date} /></p>
+			<div class="tags">
+				{tags.map((tag) => <span class="tag">{tag}</span>)}
+			</div>
+			<a class="repo-link" href={repoUrl} target="_blank" rel="noopener noreferrer">
+				View on GitHub &rarr;
+			</a>
+			<hr />
+			<Content />
+		</main>
+		<Footer />
+	</body>
+</html>
