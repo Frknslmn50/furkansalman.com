@@ -105,6 +105,7 @@ export const publication = {
 	authors: 'E. Paket, G. Şenerkek, F. B. Akyol, F. Salman',
 	title: 'IT Service Desk Ticket Classification via Large Language Models',
 	venue: 'UBMK 2024, IEEE, pp. 135–140',
+	url: 'https://doi.org/10.1109/UBMK63289.2024.10773473',
 	summary:
 		'Compared Titan, Llama and Mistral with BERT on 172 classes, fine-tuned and zero-shot; the fine-tuned, task-specific models performed best.',
 };
