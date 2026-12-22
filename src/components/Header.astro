@@ -6,7 +6,7 @@ import HeaderLink from './HeaderLink.astro';
 
 // A section only gets a menu link once it has at least one entry,
 // so visitors never land on an empty page from the menu.
-const hasPosts = (await getCollection('blog')).length > 0;
+const hasPosts = (await getCollection('writing')).length > 0;
 const hasProjects = (await getCollection('projects')).length > 0;
 ---
 
@@ -16,7 +16,7 @@ const hasProjects = (await getCollection('projects')).length > 0;
 		<a class="site-name" href="/">{SITE_TITLE}</a>
 		<ul>
 			{hasProjects && <li><HeaderLink href="/projects">Projects</HeaderLink></li>}
-			{hasPosts && <li><HeaderLink href="/blog">Writing</HeaderLink></li>}
+			{hasPosts && <li><HeaderLink href="/writing">Writing</HeaderLink></li>}
 			<li><a href={CV_PDF}>CV</a></li>
 		</ul>
 	</nav>

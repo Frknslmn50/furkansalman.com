@@ -1,0 +1,43 @@
+---
+// Shown for any address that doesn't exist. Vercel serves this page
+// with a proper "404 Not Found" status, so search engines skip it.
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+import { CV_PDF } from '../data/cv';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Page not found · ${SITE_TITLE}`} description="This page doesn't exist." />
+		<meta name="robots" content="noindex" />
+	</head>
+	<body>
+		<Header />
+		<main id="main">
+			<p class="period">404</p>
+			<h1>Page not found</h1>
+			<p>The page you're looking for doesn't exist or has moved.</p>
+			<ul>
+				<li><a href="/">Home</a>: who I am, experience and contact</li>
+				<li><a href="/projects/">Projects</a></li>
+				<li><a href={CV_PDF}>CV (PDF)</a></li>
+			</ul>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.period {
+		margin: 0 0 0.4rem;
+	}
+	ul {
+		padding-left: 1.1rem;
+	}
+	li + li {
+		margin-top: 0.3rem;
+	}
+</style>

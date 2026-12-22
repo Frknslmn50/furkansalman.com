@@ -20,7 +20,7 @@ import {
 	skills,
 } from '../data/cv';
 
-const recentPosts = (await getCollection('blog'))
+const recentPosts = (await getCollection('writing'))
 	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 	.slice(0, 3);
 
@@ -258,7 +258,7 @@ const year = (d: Date) => d.getFullYear();
 					<section aria-labelledby="writing">
 						<div class="section-head">
 							<h2 id="writing">Recent writing</h2>
-							<a class="see-all no-print" href="/blog">
+							<a class="see-all no-print" href="/writing">
 								All posts
 							</a>
 						</div>
@@ -268,7 +268,7 @@ const year = (d: Date) => d.getFullYear();
 									<article class="entry">
 										<div class="row">
 											<h3>
-												<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+												<a href={`/writing/${post.id}/`}>{post.data.title}</a>
 											</h3>
 											<span class="period">
 												<FormattedDate date={post.data.date} />

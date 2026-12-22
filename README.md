@@ -15,7 +15,7 @@ npm run preview   # preview the production build locally
 
 Content lives in `src/content/`:
 
-- `blog/` — essays, reviews, and notes. Frontmatter: `title`, `date`, `tags`, `summary`, and optional `slug`, `updatedDate`, `heroImage`.
+- `writing/` — personal writing (film, books, history, psychology), shown at `/writing/`. Frontmatter: `title`, `date`, `tags`, `summary`, and optional `slug`, `updatedDate`, `heroImage`.
 - `projects/` — DS/ML/NLP project write-ups. Frontmatter: `title`, `date`, `tags`, `summary`, `repoUrl`, `order`.
 
 Each Markdown file in these folders becomes one page. The `order` field on projects controls listing order (lower = first).

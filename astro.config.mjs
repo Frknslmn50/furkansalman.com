@@ -12,7 +12,10 @@ export default defineConfig({
 	// page that still exists, so shared links never end in a 404.
 	redirects: {
 		'/projects/turkish-ner': '/projects/',
-		'/blog/on-taking-notes': '/blog/',
+		'/blog/on-taking-notes': '/writing/',
+		// The writing section used to live at /blog. Old links keep working.
+		'/blog': '/writing/',
+		'/blog/[...slug]': '/writing/[...slug]',
 	},
 	// Inter, self-hosted: one file for basic Latin and a tiny extra file with the
 	// Turkish letters İ, Ş, ş, Ğ, ğ (cut down from Inter's Latin Extended set).
