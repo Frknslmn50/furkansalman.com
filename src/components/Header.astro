@@ -17,6 +17,7 @@ const hasProjects = (await getCollection('projects')).length > 0;
 			{hasPosts && <HeaderLink href="/blog">Blog</HeaderLink>}
 			{hasProjects && <HeaderLink href="/projects">Projects</HeaderLink>}
 			<HeaderLink href="/about">About</HeaderLink>
+			<HeaderLink href="/furkan-salman-cv.pdf">CV</HeaderLink>
 		</div>
 	</nav>
 </header>
@@ -50,5 +51,25 @@ const hasProjects = (await getCollection('projects')).length > 0;
 	nav a.active {
 		text-decoration: none;
 		border-bottom-color: var(--accent);
+	}
+	/* On narrow phones the name and the menu don't fit on one line:
+	   put the name on its own line and the menu below it. */
+	@media (max-width: 480px) {
+		nav {
+			flex-wrap: wrap;
+		}
+		h2 {
+			width: 100%;
+			padding-top: 0.75em;
+		}
+		h2 a {
+			padding: 0;
+		}
+		nav a {
+			padding: 0.6em 0.5em;
+		}
+		.internal-links {
+			margin-left: -0.5em;
+		}
 	}
 </style>
