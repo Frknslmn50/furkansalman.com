@@ -8,6 +8,12 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
 	site: 'https://furkansalman.com',
 	integrations: [mdx(), sitemap()],
+	// Old URLs that no longer have a page. Each one sends visitors to the closest
+	// page that still exists, so shared links never end in a 404.
+	redirects: {
+		'/projects/turkish-ner': '/projects/',
+		'/blog/on-taking-notes': '/blog/',
+	},
 	fonts: [
 		{
 			provider: fontProviders.local(),

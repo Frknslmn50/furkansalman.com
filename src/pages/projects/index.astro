@@ -69,7 +69,14 @@ const projects = (await getCollection('projects')).sort(
 		<Header />
 		<main>
 			<h1>Projects</h1>
-			{projects.length === 0 && <p>No projects yet — check back soon.</p>}
+			{
+				projects.length === 0 && (
+					<p>
+						Project write-ups are on the way. In the meantime, my code is on{' '}
+						<a href="https://github.com/Frknslmn50" target="_blank" rel="noopener noreferrer">GitHub</a>.
+					</p>
+				)
+			}
 			<ul>
 				{
 					projects.map((project) => (

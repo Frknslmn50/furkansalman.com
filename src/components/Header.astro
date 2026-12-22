@@ -1,6 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+
+// A section only gets a menu link once it has at least one entry,
+// so visitors never land on an empty page from the menu.
+const hasPosts = (await getCollection('blog')).length > 0;
+const hasProjects = (await getCollection('projects')).length > 0;
 ---
 
 <header>
@@ -8,8 +14,8 @@ import HeaderLink from './HeaderLink.astro';
 		<h2><a href="/">{SITE_TITLE}</a></h2>
 		<div class="internal-links">
 			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
-			<HeaderLink href="/projects">Projects</HeaderLink>
+			{hasPosts && <HeaderLink href="/blog">Blog</HeaderLink>}
+			{hasProjects && <HeaderLink href="/projects">Projects</HeaderLink>}
 			<HeaderLink href="/about">About</HeaderLink>
 		</div>
 	</nav>

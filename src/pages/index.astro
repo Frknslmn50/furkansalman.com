@@ -91,15 +91,21 @@ const featuredProjects = (await getCollection('projects'))
 			<div class="intro">
 				<h1>Furkan Salman</h1>
 				<p>
-					Data scientist working on NLP and ML. MSc Informatics (AI) at the University of Zurich,
-					incoming. I write about depth psychology, history, film, and the systems I build to think
-					with — alongside technical project write-ups.
+					Data scientist and MSc student in Informatics (AI) at the University of Zurich. I'm looking
+					for a working student position or internship in data and AI in Switzerland, available from
+					March 2027. I bring two years of experience building machine learning systems in banking,
+					at DenizBank in Istanbul.
+				</p>
+				<p>
+					<a href="mailto:furkan.salman@uzh.ch">furkan.salman@uzh.ch</a> &middot;
+					<a href="https://www.linkedin.com/in/furkan-salman-b80b981b3" target="_blank" rel="noopener noreferrer">LinkedIn</a> &middot;
+					<a href="https://github.com/Frknslmn50" target="_blank" rel="noopener noreferrer">GitHub</a>
 				</p>
 			</div>
 
+			{recentPosts.length > 0 && (
 			<section>
 				<h2>Recent writing <a href="/blog">All posts &rarr;</a></h2>
-				{recentPosts.length === 0 && <p>No posts yet.</p>}
 				<ul>
 					{
 						recentPosts.map((post) => (
@@ -114,10 +120,11 @@ const featuredProjects = (await getCollection('projects'))
 					}
 				</ul>
 			</section>
+			)}
 
+			{featuredProjects.length > 0 && (
 			<section>
 				<h2>Selected projects <a href="/projects">All projects &rarr;</a></h2>
-				{featuredProjects.length === 0 && <p>No featured projects yet.</p>}
 				<ul>
 					{
 						featuredProjects.map((project) => (
@@ -136,6 +143,7 @@ const featuredProjects = (await getCollection('projects'))
 					}
 				</ul>
 			</section>
+			)}
 		</main>
 		<Footer />
 	</body>
