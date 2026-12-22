@@ -39,7 +39,11 @@ const imageURL = new URL(image, Astro.site);
 />
 <meta name="generator" content={Astro.generator} />
 
-<Font cssVariable="--font-atkinson" preload />
+<Font cssVariable="--font-inter" preload />
+
+<!-- Colour of the browser's address bar on phones, matching light/dark mode -->
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbf9" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1114" />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

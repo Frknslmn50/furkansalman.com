@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { SITE_TITLE } from '../consts';
+import { CV_PDF } from '../data/cv';
 import HeaderLink from './HeaderLink.astro';
 
 // A section only gets a menu link once it has at least one entry,
@@ -9,67 +10,57 @@ const hasPosts = (await getCollection('blog')).length > 0;
 const hasProjects = (await getCollection('projects')).length > 0;
 ---
 
-<header>
-	<nav>
-		<h2><a href="/">{SITE_TITLE}</a></h2>
-		<div class="internal-links">
-			<HeaderLink href="/">Home</HeaderLink>
-			{hasPosts && <HeaderLink href="/blog">Blog</HeaderLink>}
-			{hasProjects && <HeaderLink href="/projects">Projects</HeaderLink>}
-			<HeaderLink href="/about">About</HeaderLink>
-			<HeaderLink href="/furkan-salman-cv.pdf">CV</HeaderLink>
-		</div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header no-print">
+	<nav aria-label="Main">
+		<a class="site-name" href="/">{SITE_TITLE}</a>
+		<ul>
+			{hasProjects && <li><HeaderLink href="/projects">Projects</HeaderLink></li>}
+			{hasPosts && <li><HeaderLink href="/blog">Writing</HeaderLink></li>}
+			<li><a href={CV_PDF}>CV</a></li>
+		</ul>
 	</nav>
 </header>
-<style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
 
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
+<style>
+	.site-header {
+		border-bottom: 1px solid var(--border);
 	}
 	nav {
+		max-width: var(--measure);
+		margin: 0 auto;
+		padding: 0 1.25rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 1rem;
+		min-height: 3.5rem;
 	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
+	.site-name {
+		font-weight: 650;
+		color: var(--text);
 		text-decoration: none;
 	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
+	ul {
+		display: flex;
+		gap: 0.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
 	}
-	/* On narrow phones the name and the menu don't fit on one line:
-	   put the name on its own line and the menu below it. */
-	@media (max-width: 480px) {
-		nav {
-			flex-wrap: wrap;
-		}
-		h2 {
-			width: 100%;
-			padding-top: 0.75em;
-		}
-		h2 a {
-			padding: 0;
-		}
-		nav a {
-			padding: 0.6em 0.5em;
-		}
-		.internal-links {
-			margin-left: -0.5em;
-		}
+	ul :global(a) {
+		display: inline-block;
+		padding: 0.5rem 0.6rem; /* large enough to tap on a phone */
+		color: var(--muted);
+		font-size: 0.95rem;
+		text-decoration: none;
+	}
+	ul :global(a:hover),
+	ul :global(a.active) {
+		color: var(--text);
+	}
+	ul :global(a.active) {
+		text-decoration: underline;
+		text-underline-offset: 0.35em;
 	}
 </style>

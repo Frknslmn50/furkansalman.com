@@ -1,36 +1,59 @@
 ---
-const today = new Date();
+import { getCollection } from 'astro:content';
+import { contact } from '../data/cv';
+
+const year = new Date().getFullYear();
+const hasPosts = (await getCollection('blog')).length > 0;
 ---
 
-<footer>
-	<p>&copy; {today.getFullYear()} Furkan Salman. All rights reserved.</p>
-	<p class="links">
-		<a href="https://github.com/Frknslmn50" target="_blank" rel="noopener noreferrer">GitHub</a>
-		<span aria-hidden="true">&middot;</span>
-		<a href="mailto:furkan.salman@uzh.ch">furkan.salman@uzh.ch</a>
-	</p>
+<footer class="no-print">
+	<div class="inner">
+		<ul>
+			<li><a href="/about">About</a></li>
+			{hasPosts && <li><a href="/blog">Writing</a></li>}
+			<li>
+				<a href="https://frknslmnframes.myportfolio.com" target="_blank" rel="noopener noreferrer"
+					>Photography</a
+				>
+			</li>
+			<li><a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+			<li><a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+			<li><a href={`mailto:${contact.email}`}>Email</a></li>
+		</ul>
+		<p>&copy; {year} Furkan Salman</p>
+	</div>
 </footer>
+
 <style>
 	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
-		text-align: center;
+		border-top: 1px solid var(--border);
+		font-size: 0.875rem;
+		color: var(--muted);
 	}
-	footer p {
-		margin: 0.3rem 0;
+	.inner {
+		max-width: var(--measure);
+		margin: 0 auto;
+		padding: 1.5rem 1.25rem 3rem;
 	}
-	.links {
+	ul {
 		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 0.6rem;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		list-style: none;
+		margin: 0 0 0.75rem;
+		padding: 0;
 	}
-	.links a {
-		color: rgb(var(--gray));
+	a {
+		color: var(--muted);
 		text-decoration: none;
+		display: inline-block;
+		padding: 0.25rem 0;
 	}
-	.links a:hover {
-		color: rgb(var(--gray-dark));
+	a:hover {
+		color: var(--text);
+		text-decoration: underline;
+	}
+	p {
+		margin: 0;
 	}
 </style>

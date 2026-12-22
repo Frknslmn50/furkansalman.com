@@ -4,92 +4,52 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
 import { SITE_TITLE } from '../../consts';
+import { contact } from '../../data/cv';
 
-const projects = (await getCollection('projects')).sort(
-	(a, b) => a.data.order - b.data.order,
-);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`Projects — ${SITE_TITLE}`} description="DS/ML/NLP projects by Furkan Salman" />
-		<style>
-			main {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-			}
-			ul {
-				list-style: none;
-				padding: 0;
-				margin: 0;
-				display: flex;
-				flex-direction: column;
-				gap: 2rem;
-			}
-			li {
-				border-bottom: 1px solid rgb(var(--gray-light));
-				padding-bottom: 1.5rem;
-			}
-			li:last-child {
-				border-bottom: none;
-			}
-			h2 {
-				margin: 0 0 0.25rem 0;
-			}
-			h2 a {
-				color: rgb(var(--black));
-				text-decoration: none;
-			}
-			h2 a:hover {
-				color: rgb(var(--accent));
-			}
-			.summary {
-				margin: 0.25rem 0;
-				color: rgb(var(--gray-dark));
-			}
-			.tags {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.4rem;
-				margin-top: 0.5rem;
-			}
-			.tag {
-				font-size: 0.75rem;
-				background: rgb(var(--gray-light));
-				padding: 0.2rem 0.5rem;
-				border-radius: 4px;
-				color: rgb(var(--gray-dark));
-			}
-		</style>
+		<BaseHead
+			title={`Projects · ${SITE_TITLE}`}
+			description="Machine learning and NLP projects by Furkan Salman."
+		/>
 	</head>
 	<body>
 		<Header />
-		<main>
+		<main id="main">
 			<h1>Projects</h1>
 			{
 				projects.length === 0 && (
 					<p>
 						Project write-ups are on the way. In the meantime, my code is on{' '}
-						<a href="https://github.com/Frknslmn50" target="_blank" rel="noopener noreferrer">GitHub</a>.
+						<a href={contact.github} target="_blank" rel="noopener noreferrer">
+							GitHub
+						</a>
+						.
 					</p>
 				)
 			}
-			<ul>
+			<ul class="entries">
 				{
 					projects.map((project) => (
 						<li>
-							<h2>
-								<a href={`/projects/${project.id}/`}>{project.data.title}</a>
-							</h2>
-							<p class="summary">{project.data.summary}</p>
-							<div class="tags">
-								{project.data.tags.map((tag) => (
-									<span class="tag">{tag}</span>
-								))}
-							</div>
+							<article>
+								<div class="row">
+									<h2>
+										<a href={`/projects/${project.id}/`}>{project.data.title}</a>
+									</h2>
+									<span class="period">{project.data.date.getFullYear()}</span>
+								</div>
+								<p class="desc">{project.data.summary}</p>
+								<ul class="tags" aria-label="Technologies">
+									{project.data.tags.map((tag) => (
+										<li class="tag">{tag}</li>
+									))}
+								</ul>
+							</article>
 						</li>
 					))
 				}
@@ -98,3 +58,40 @@ const projects = (await getCollection('projects')).sort(
 		<Footer />
 	</body>
 </html>
+
+<style>
+	h1 {
+		margin-bottom: 2rem;
+	}
+	.entries {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 1rem;
+	}
+	h2 {
+		font-size: 1.1rem;
+		margin: 0;
+	}
+	h2 a {
+		color: var(--text);
+		text-decoration: none;
+	}
+	h2 a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+	.desc {
+		margin: 0.35rem 0 0;
+		color: var(--text-soft);
+	}
+</style>

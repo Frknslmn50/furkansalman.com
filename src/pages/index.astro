@@ -1,9 +1,12 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import {
 	CV_PDF,
@@ -12,6 +15,7 @@ import {
 	experience,
 	headline,
 	intro,
+	location,
 	lookingFor,
 	publication,
 	skills,
@@ -24,193 +28,131 @@ const recentPosts = (await getCollection('blog'))
 const featuredProjects = (await getCollection('projects'))
 	.filter((p) => p.data.featured)
 	.sort((a, b) => a.data.order - b.data.order);
+
+// Optional portrait: shown only if src/assets/portrait.(jpg|jpeg|png|webp) exists.
+const portraits = import.meta.glob<{ default: ImageMetadata }>(
+	'../assets/portrait.{jpg,jpeg,png,webp}',
+	{ eager: true },
+);
+const portrait = Object.values(portraits)[0]?.default;
+
+// Structured data: tells search engines this page is about a person.
+// Deliberately no phone number, address or birth date.
+const personSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'ProfilePage',
+	mainEntity: {
+		'@type': 'Person',
+		name: 'Furkan Salman',
+		jobTitle: 'Data Scientist',
+		description: SITE_DESCRIPTION,
+		url: 'https://furkansalman.com/',
+		email: `mailto:${contact.email}`,
+		affiliation: { '@type': 'CollegeOrUniversity', name: 'University of Zurich' },
+		alumniOf: { '@type': 'CollegeOrUniversity', name: 'Yıldız Technical University' },
+		knowsAbout: [
+			'Machine learning',
+			'Natural language processing',
+			'Large language models',
+			'Retrieval-augmented generation',
+		],
+		sameAs: [contact.linkedin, contact.github],
+	},
+};
+
+const year = (d: Date) => d.getFullYear();
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			/* Page-specific styles. Fonts and colours come from global.css. */
-			h1 {
-				font-size: 2.6em;
-				margin-bottom: 0.25rem;
-			}
-			.headline {
-				margin: 0 0 1.25rem;
-				color: rgb(var(--gray));
-				font-size: 0.95em;
-				line-height: 1.4;
-			}
-			.looking-for {
-				border-left: 4px solid var(--accent);
-				padding-left: 1rem;
-			}
-			.actions {
-				display: flex;
-				flex-wrap: wrap;
-				align-items: center;
-				gap: 0.75rem 1.25rem;
-				margin: 1.5rem 0 0;
-			}
-			/* The one button on the page: the CV download. */
-			.button {
-				display: inline-block;
-				padding: 0.55rem 1.1rem;
-				background: var(--accent);
-				color: white;
-				border-radius: 4px;
-				font-weight: 700;
-				text-decoration: none;
-			}
-			.button:hover,
-			.button:focus-visible {
-				background: var(--accent-dark);
-				color: white;
-			}
-			section {
-				margin-top: 3rem;
-			}
-			section h2 {
-				font-size: 1.4em;
-				border-bottom: 1px solid rgb(var(--gray-light));
-				padding-bottom: 0.4rem;
-				margin-bottom: 1.25rem;
-			}
-			section h2 a {
-				font-size: 0.6em;
-				font-weight: normal;
-				margin-left: 1rem;
-				color: rgb(var(--gray));
-				text-decoration: none;
-			}
-			section h2 a:hover {
-				color: var(--accent);
-			}
-			ul.plain {
-				list-style: none;
-				padding: 0;
-				margin: 0;
-				display: flex;
-				flex-direction: column;
-				gap: 1.5rem;
-			}
-			.card a {
-				text-decoration: none;
-				color: inherit;
-			}
-			.card a:hover h3 {
-				color: var(--accent);
-			}
-			h3 {
-				margin: 0 0 0.15rem;
-				font-size: 1.05em;
-			}
-			/* Experience and education: date line above each entry. */
-			.period {
-				margin: 0;
-				font-size: 0.8em;
-				color: rgb(var(--gray));
-			}
-			.place {
-				margin: 0 0 0.3rem;
-				font-size: 0.9em;
-				color: rgb(var(--gray-dark));
-			}
-			.entry ul {
-				margin: 0.3rem 0 0;
-				padding-left: 1.2rem;
-				font-size: 0.9em;
-			}
-			.entry li + li {
-				margin-top: 0.3rem;
-			}
-			.summary {
-				margin: 0;
-				font-size: 0.95em;
-			}
-			.meta {
-				font-size: 0.8em;
-				color: rgb(var(--gray));
-				margin: 0 0 0.3rem;
-			}
-			.tags {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.35rem;
-				margin-top: 0.4rem;
-			}
-			.tag {
-				font-size: 0.72em;
-				background: rgb(var(--gray-light));
-				padding: 0.15rem 0.45rem;
-				border-radius: 4px;
-				color: rgb(var(--gray-dark));
-			}
-			.skills {
-				display: grid;
-				grid-template-columns: max-content 1fr;
-				gap: 0.5rem 1.25rem;
-				margin: 0;
-				font-size: 0.9em;
-			}
-			.skills dt {
-				font-weight: 700;
-				color: rgb(var(--black));
-			}
-			.skills dd {
-				margin: 0;
-			}
-			@media (max-width: 720px) {
-				h1 {
-					font-size: 2.1em;
-				}
-				/* On a phone the skill groups stack: label, then the list. */
-				.skills {
-					grid-template-columns: 1fr;
-					gap: 0.1rem;
-				}
-				.skills dd {
-					margin-bottom: 0.6rem;
-				}
-			}
-		</style>
+		<script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
 	</head>
 	<body>
 		<Header />
-		<main>
-			<div class="intro">
-				<h1>Furkan Salman</h1>
-				<p class="headline">{headline}</p>
-				{intro.map((paragraph) => <p>{paragraph}</p>)}
-				<p class="looking-for">{lookingFor}</p>
-				<div class="actions">
-					<a class="button" href={CV_PDF} download>Download CV (PDF)</a>
-					<a href={`mailto:${contact.email}`}>{contact.email}</a>
-					<a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-					<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+		<main id="main">
+			<!-- Who I am, and how to reach me -->
+			<header class="hero">
+				<div class="hero-text">
+					<h1>Furkan Salman</h1>
+					<p class="headline mono">{headline}</p>
+					<p class="location mono">
+						<Icon name="pin" class="icon" />
+						{location}
+					</p>
+					<div class="actions no-print">
+						<a class="button primary" href={CV_PDF} download>
+							<Icon name="download" />Download CV
+						</a>
+						<a class="button" href={`mailto:${contact.email}`}>
+							<Icon name="email" />Email
+						</a>
+						<a class="button" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+							<Icon name="linkedin" />LinkedIn
+						</a>
+						<a class="button" href={contact.github} target="_blank" rel="noopener noreferrer">
+							<Icon name="github" />GitHub
+						</a>
+					</div>
+					<!-- On paper the buttons are replaced by plain contact details. -->
+					<p class="print-only mono">
+						{contact.email} · furkansalman.com · {contact.linkedin.replace('https://www.', '')} ·{' '}
+						{contact.github.replace('https://', '')}
+					</p>
 				</div>
-			</div>
+				{
+					portrait && (
+						<Image
+							class="portrait"
+							src={portrait}
+							alt="Portrait of Furkan Salman"
+							width={224}
+							height={224}
+							loading="eager"
+						/>
+					)
+				}
+			</header>
+
+			<section aria-labelledby="about">
+				<h2 id="about">About</h2>
+				{intro.map((paragraph) => <p>{paragraph}</p>)}
+				<p class="callout">{lookingFor}</p>
+			</section>
 
 			{
 				featuredProjects.length > 0 && (
-					<section>
-						<h2>
-							Selected project{featuredProjects.length > 1 && 's'}{' '}
-							<a href="/projects">All projects &rarr;</a>
-						</h2>
-						<ul class="plain">
+					<section aria-labelledby="projects">
+						<div class="section-head">
+							<h2 id="projects">Selected projects</h2>
+							<a class="see-all no-print" href="/projects">
+								All projects
+							</a>
+						</div>
+						<ul class="entries">
 							{featuredProjects.map((project) => (
-								<li class="card">
-									<a href={`/projects/${project.id}/`}>
-										<h3>{project.data.title}</h3>
-										<p class="summary">{project.data.summary}</p>
-										<div class="tags">
-											{project.data.tags.map((tag) => (
-												<span class="tag">{tag}</span>
-											))}
+								<li>
+									<article class="entry">
+										<div class="row">
+											<h3>
+												<a href={`/projects/${project.id}/`}>{project.data.title}</a>
+											</h3>
+											<span class="period">{year(project.data.date)}</span>
 										</div>
-									</a>
+										<p class="desc">{project.data.summary}</p>
+										<ul class="tags" aria-label="Technologies">
+											{project.data.tags.map((tag) => (
+												<li class="tag">{tag}</li>
+											))}
+										</ul>
+										<p class="links no-print">
+											<a href={`/projects/${project.id}/`}>Read the write-up</a>
+											<a href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">
+												Code on GitHub
+											</a>
+										</p>
+									</article>
 								</li>
 							))}
 						</ul>
@@ -218,70 +160,97 @@ const featuredProjects = (await getCollection('projects'))
 				)
 			}
 
-			<section>
-				<h2>Experience</h2>
-				<ul class="plain">
+			<section aria-labelledby="experience">
+				<h2 id="experience">Experience</h2>
+				<ul class="entries">
 					{
 						experience.map((job) => (
-							<li class="entry">
-								<p class="period">
-									{job.period}
-									{job.note && ` · ${job.note}`}
-								</p>
-								<h3>{job.title}</h3>
-								<p class="place">{job.place}</p>
-								<ul>
-									{job.points.map((point) => (
-										<li>{point}</li>
-									))}
-								</ul>
-							</li>
-						))
-					}
-				</ul>
-			</section>
-
-			<section>
-				<h2>Education</h2>
-				<ul class="plain">
-					{
-						education.map((item) => (
-							<li class="entry">
-								<p class="period">{item.period}</p>
-								<h3>{item.title}</h3>
-								<p class="place">{item.place}</p>
-								{item.points.length > 0 && (
-									<ul>
-										{item.points.map((point) => (
+							<li>
+								<article class="entry">
+									<div class="row">
+										<h3>{job.place}</h3>
+										<span class="period">
+											{job.period}
+											{job.note && ` · ${job.note}`}
+										</span>
+									</div>
+									<p class="role">{job.title}</p>
+									<ul class="points">
+										{job.points.map((point) => (
 											<li>{point}</li>
 										))}
 									</ul>
-								)}
+									{job.tags && (
+										<ul class="tags" aria-label="Technologies">
+											{job.tags.map((tag) => (
+												<li class="tag">{tag}</li>
+											))}
+										</ul>
+									)}
+								</article>
 							</li>
 						))
 					}
 				</ul>
 			</section>
 
-			<section>
-				<h2>Publication</h2>
-				<div class="entry">
-					<p class="period">{publication.year}</p>
-					<h3>{publication.title}</h3>
-					<p class="place">{publication.authors}. {publication.venue}.</p>
-					<p class="summary">{publication.summary}</p>
-				</div>
+			<section aria-labelledby="education">
+				<h2 id="education">Education</h2>
+				<ul class="entries">
+					{
+						education.map((item) => (
+							<li>
+								<article class="entry">
+									<div class="row">
+										<h3>{item.place}</h3>
+										<span class="period">{item.period}</span>
+									</div>
+									<p class="role">{item.title}</p>
+									{item.points.length > 0 && (
+										<ul class="points">
+											{item.points.map((point) => (
+												<li>{point}</li>
+											))}
+										</ul>
+									)}
+								</article>
+							</li>
+						))
+					}
+				</ul>
 			</section>
 
-			<section>
-				<h2>Skills and languages</h2>
+			<section aria-labelledby="publication">
+				<h2 id="publication">Publication</h2>
+				<article class="entry">
+					<div class="row">
+						<h3>{publication.title}</h3>
+						<span class="period">{publication.year}</span>
+					</div>
+					<p class="role">
+						{
+							publication.authors.split(', ').map((author, i) => (
+								<>
+									{i > 0 && ', '}
+									{author === 'F. Salman' ? <strong>{author}</strong> : author}
+								</>
+							))
+						}
+						. <span class="mono">{publication.venue}</span>
+					</p>
+					<p class="desc">{publication.summary}</p>
+				</article>
+			</section>
+
+			<section aria-labelledby="skills">
+				<h2 id="skills">Skills and languages</h2>
 				<dl class="skills">
 					{
 						skills.map((s) => (
-							<>
+							<div>
 								<dt>{s.group}</dt>
 								<dd>{s.items}</dd>
-							</>
+							</div>
 						))
 					}
 				</dl>
@@ -289,20 +258,27 @@ const featuredProjects = (await getCollection('projects'))
 
 			{
 				recentPosts.length > 0 && (
-					<section>
-						<h2>
-							Recent writing <a href="/blog">All posts &rarr;</a>
-						</h2>
-						<ul class="plain">
+					<section aria-labelledby="writing">
+						<div class="section-head">
+							<h2 id="writing">Recent writing</h2>
+							<a class="see-all no-print" href="/blog">
+								All posts
+							</a>
+						</div>
+						<ul class="entries">
 							{recentPosts.map((post) => (
-								<li class="card">
-									<a href={`/blog/${post.id}/`}>
-										<h3>{post.data.title}</h3>
-										<p class="meta">
-											<FormattedDate date={post.data.date} />
-										</p>
-										<p class="summary">{post.data.summary}</p>
-									</a>
+								<li>
+									<article class="entry">
+										<div class="row">
+											<h3>
+												<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+											</h3>
+											<span class="period">
+												<FormattedDate date={post.data.date} />
+											</span>
+										</div>
+										<p class="desc">{post.data.summary}</p>
+									</article>
 								</li>
 							))}
 						</ul>
@@ -310,19 +286,197 @@ const featuredProjects = (await getCollection('projects'))
 				)
 			}
 
-			<section>
-				<h2>Contact</h2>
+			<section aria-labelledby="contact" class="no-print">
+				<h2 id="contact">Contact</h2>
 				<p>
-					The best way to reach me is by email:{' '}
-					<a href={`mailto:${contact.email}`}>{contact.email}</a>. I'm also on{' '}
-					<a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> and{' '}
-					<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>.
+					The best way to reach me is by email at{' '}
+					<a href={`mailto:${contact.email}`}>{contact.email}</a>.
 				</p>
-				<p>
-					<a class="button" href={CV_PDF} download>Download CV (PDF)</a>
-				</p>
+				<div class="actions">
+					<a class="button primary" href={CV_PDF} download>
+						<Icon name="download" />Download CV
+					</a>
+					<a class="button" href={`mailto:${contact.email}`}>
+						<Icon name="email" />Email
+					</a>
+				</div>
 			</section>
 		</main>
 		<Footer />
+
+		<style>
+			/* ----- Header block: name, headline, location, buttons, photo ----- */
+			.hero {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 1.25rem;
+			}
+			.hero-text {
+				flex: 1;
+				min-width: 0;
+			}
+			h1 {
+				margin-bottom: 0.4rem;
+			}
+			.headline {
+				margin: 0 0 0.35rem;
+				color: var(--text-soft);
+				line-height: 1.5;
+				max-width: 30rem;
+			}
+			.location {
+				display: flex;
+				align-items: center;
+				gap: 0.35rem;
+				margin: 0;
+				color: var(--muted);
+			}
+			.location :global(.icon) {
+				width: 0.9rem;
+				height: 0.9rem;
+			}
+			.actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin-top: 1.25rem;
+			}
+			.portrait {
+				flex: none;
+				width: 7rem;
+				height: 7rem;
+				object-fit: cover;
+				border-radius: 12px;
+			}
+			@media (max-width: 480px) {
+				.portrait {
+					width: 5.5rem;
+					height: 5.5rem;
+				}
+			}
+
+			/* ----- Sections ----- */
+			section {
+				margin-top: 3rem;
+			}
+			.section-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1rem;
+			}
+			.see-all {
+				font-size: 0.875rem;
+				color: var(--muted);
+			}
+			.callout {
+				margin: 0;
+				padding: 0.85rem 1rem;
+				background: var(--surface);
+				border-radius: var(--radius);
+			}
+
+			/* ----- Entries: one job, degree, project or post ----- */
+			.entries {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 1.75rem;
+			}
+			/* Title on the left, dates on the right; on a narrow phone the
+			   dates drop below the title instead of squeezing it. */
+			.row {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 0 1rem;
+			}
+			.row h3 {
+				margin: 0;
+			}
+			.row h3 a {
+				color: var(--text);
+				text-decoration: none;
+			}
+			.row h3 a:hover {
+				color: var(--accent);
+				text-decoration: underline;
+			}
+			.role {
+				margin: 0.15rem 0 0;
+				color: var(--text-soft);
+				font-size: 0.95rem;
+			}
+			.desc {
+				margin: 0.35rem 0 0;
+				color: var(--text-soft);
+				font-size: 0.95rem;
+			}
+			.points {
+				list-style: disc;
+				margin: 0.5rem 0 0;
+				padding-left: 1.1rem;
+				color: var(--text-soft);
+				font-size: 0.95rem;
+			}
+			.points li + li {
+				margin-top: 0.3rem;
+			}
+			.links {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.25rem 1.25rem;
+				margin: 0.6rem 0 0;
+				font-size: 0.9rem;
+			}
+
+			/* ----- Skills: label on the left, list on the right; stacked on phones ----- */
+			.skills {
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 0.75rem;
+			}
+			.skills div {
+				display: grid;
+				grid-template-columns: 9.5rem 1fr;
+				gap: 1rem;
+			}
+			.skills dt {
+				font-family: var(--font-mono);
+				font-size: 0.8rem;
+				color: var(--muted);
+				padding-top: 0.15rem;
+			}
+			.skills dd {
+				margin: 0;
+				color: var(--text-soft);
+				font-size: 0.95rem;
+			}
+			@media (max-width: 560px) {
+				.skills div {
+					grid-template-columns: 1fr;
+					gap: 0.1rem;
+				}
+			}
+
+			/* ----- Print ----- */
+			@media print {
+				section {
+					margin-top: 1.25rem;
+				}
+				.entries {
+					gap: 0.8rem;
+				}
+				.portrait {
+					width: 5rem;
+					height: 5rem;
+				}
+			}
+		</style>
 	</body>
 </html>

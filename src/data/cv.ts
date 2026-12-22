@@ -10,6 +10,8 @@ export const contact = {
 	github: 'https://github.com/Frknslmn50',
 };
 
+export const location = 'Zurich, Switzerland';
+
 export const headline =
 	'Data scientist · Machine learning and NLP · MSc student in AI at the University of Zurich';
 
@@ -26,6 +28,8 @@ interface Entry {
 	place: string;
 	note?: string;
 	points: string[];
+	// Technologies named in the CV for this role. Shown as small tags.
+	tags?: string[];
 }
 
 export const experience: Entry[] = [
@@ -40,6 +44,7 @@ export const experience: Entry[] = [
 			'Built automated profitability reporting for corporate customers and did feasibility analyses for the branch network.',
 			"Initiated and built a CI/CD pipeline for models, moved the team's models onto it and trained colleagues.",
 		],
+		tags: ['LLMs', 'XGBoost', 'CatBoost', 'CI/CD'],
 	},
 	{
 		period: '01/2024 – 06/2024',
@@ -49,6 +54,7 @@ export const experience: Entry[] = [
 			'Fine-tuned BERT and RoBERTa to classify Turkish IT service desk tickets into 172 categories. The system is in use, and the work led to an IEEE paper.',
 			'Built sales forecasting models with XGBoost, CatBoost and LightGBM.',
 		],
+		tags: ['BERT', 'RoBERTa', 'PyTorch', 'Hugging Face', 'XGBoost', 'CatBoost', 'LightGBM'],
 	},
 	{
 		period: '08/2023 – 09/2023',
