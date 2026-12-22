@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
@@ -29,12 +28,7 @@ const featuredProjects = (await getCollection('projects'))
 	.filter((p) => p.data.featured)
 	.sort((a, b) => a.data.order - b.data.order);
 
-// Optional portrait: shown only if src/assets/portrait.(jpg|jpeg|png|webp) exists.
-const portraits = import.meta.glob<{ default: ImageMetadata }>(
-	'../assets/portrait.{jpg,jpeg,png,webp}',
-	{ eager: true },
-);
-const portrait = Object.values(portraits)[0]?.default;
+import portrait from '../assets/furkan-salman-square.jpg';
 
 // Structured data: tells search engines this page is about a person.
 // Deliberately no phone number, address or birth date.
@@ -74,6 +68,21 @@ const year = (d: Date) => d.getFullYear();
 		<main id="main">
 			<!-- Who I am, and how to reach me -->
 			<header class="hero">
+				<!--
+					Astro turns the 1000 px original into small AVIF and WebP files in
+					several widths; the browser picks the smallest one that is sharp
+					enough for the screen (about 180 px on phones, 300 px on desktop).
+				-->
+				<Picture
+					class="portrait"
+					src={portrait}
+					formats={['avif', 'webp']}
+					widths={[180, 300, 360, 600]}
+					sizes="(max-width: 719px) 180px, 300px"
+					alt="Furkan Salman on a terrace above Tallinn's old town"
+					loading="eager"
+					fetchpriority="high"
+				/>
 				<div class="hero-text">
 					<h1>Furkan Salman</h1>
 					<p class="headline mono">{headline}</p>
@@ -81,6 +90,7 @@ const year = (d: Date) => d.getFullYear();
 						<Icon name="pin" class="icon" />
 						{location}
 					</p>
+					<p class="focus">{lookingFor}</p>
 					<div class="actions no-print">
 						<a class="button primary" href={CV_PDF} download>
 							<Icon name="download" />Download CV
@@ -101,24 +111,11 @@ const year = (d: Date) => d.getFullYear();
 						{contact.github.replace('https://', '')}
 					</p>
 				</div>
-				{
-					portrait && (
-						<Image
-							class="portrait"
-							src={portrait}
-							alt="Portrait of Furkan Salman"
-							width={224}
-							height={224}
-							loading="eager"
-						/>
-					)
-				}
 			</header>
 
 			<section aria-labelledby="about">
 				<h2 id="about">About</h2>
 				{intro.map((paragraph) => <p>{paragraph}</p>)}
-				<p class="callout">{lookingFor}</p>
 			</section>
 
 			{
@@ -305,16 +302,49 @@ const year = (d: Date) => d.getFullYear();
 		<Footer />
 
 		<style>
-			/* ----- Header block: name, headline, location, buttons, photo ----- */
+			/* ----- Header block: photo, name, headline, focus line, buttons -----
+			   Phones: one column, photo (180 px) above the name.
+			   Wider screens: text on the left, photo (300 px) on the right. */
 			.hero {
-				display: flex;
-				align-items: flex-start;
-				justify-content: space-between;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
 				gap: 1.25rem;
 			}
-			.hero-text {
-				flex: 1;
-				min-width: 0;
+			/* The photo is rendered by Astro's <Picture> component, so its
+			   elements are styled with :global(). */
+			.hero :global(picture) {
+				display: block;
+				width: 180px;
+			}
+			.hero :global(img.portrait) {
+				display: block;
+				width: 100%;
+				height: auto;
+				aspect-ratio: 1;
+				object-fit: cover;
+				border-radius: 14px; /* soft corners, not a circle */
+			}
+			@media (min-width: 720px) {
+				.hero {
+					grid-template-columns: minmax(0, 1fr) 300px;
+					gap: 2rem;
+					align-items: start;
+				}
+				.hero :global(picture) {
+					width: 300px;
+					grid-column: 2;
+					grid-row: 1;
+				}
+				.hero :global(img.portrait) {
+					border-radius: 18px;
+				}
+			}
+			.focus {
+				margin: 1rem 0 0;
+				padding: 0.75rem 0.9rem;
+				background: var(--surface);
+				border-radius: var(--radius);
+				font-size: 0.95rem;
 			}
 			h1 {
 				margin-bottom: 0.4rem;
@@ -342,19 +372,6 @@ const year = (d: Date) => d.getFullYear();
 				gap: 0.5rem;
 				margin-top: 1.25rem;
 			}
-			.portrait {
-				flex: none;
-				width: 7rem;
-				height: 7rem;
-				object-fit: cover;
-				border-radius: 12px;
-			}
-			@media (max-width: 480px) {
-				.portrait {
-					width: 5.5rem;
-					height: 5.5rem;
-				}
-			}
 
 			/* ----- Sections ----- */
 			section {
@@ -369,12 +386,6 @@ const year = (d: Date) => d.getFullYear();
 			.see-all {
 				font-size: 0.875rem;
 				color: var(--muted);
-			}
-			.callout {
-				margin: 0;
-				padding: 0.85rem 1rem;
-				background: var(--surface);
-				border-radius: var(--radius);
 			}
 
 			/* ----- Entries: one job, degree, project or post ----- */
@@ -472,9 +483,14 @@ const year = (d: Date) => d.getFullYear();
 				.entries {
 					gap: 0.8rem;
 				}
-				.portrait {
-					width: 5rem;
-					height: 5rem;
+				/* Smaller photo on paper. */
+				.hero {
+					grid-template-columns: minmax(0, 1fr) 7rem;
+				}
+				.hero :global(picture) {
+					width: 7rem;
+					grid-column: 2;
+					grid-row: 1;
 				}
 			}
 		</style>
